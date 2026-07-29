@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TuProfe20 Lab - Seno de la Suma de Dos Ángulos</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Font Awesome para Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP 3 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- MathJax -->
+    <script>
+        MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+    <!-- Canvas para Partículas de Fondo -->
+    <canvas id="particles-bg"></canvas>
+
+    <!-- Barra Superior -->
+    <header class="top-bar">
+        <div class="logo">
+            <i class="fa-solid fa-cube"></i> TuProfe20 <span>Lab</span>
+        </div>
+        <h1 class="lesson-title">Seno de la suma de dos ángulos</h1>
+        <div class="stats">
+            <div class="stat-item"><i class="fa-solid fa-clock"></i> <span id="time-elapsed">00:00</span></div>
+            <div class="stat-item"><i class="fa-solid fa-star"></i> Nivel <span id="level-display">1</span></div>
+            <div class="stat-item xp-display"><i class="fa-solid fa-bolt"></i> <span id="xp-display">0</span> XP</div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="main-container">
+        <!-- Zona Central: Video -->
+        <section class="video-section">
+            <div class="video-wrapper" id="video-container">
+                <!-- Se usa la ruta absoluta solicitada -->
+                <video id="main-video" src="suma.mp4" preload="metadata"></video>
+                
+                <!-- Overlay para MathJax y Textos Sincronizados -->
+                <div id="sync-overlay" class="sync-overlay"></div>
+                
+                <!-- Overlay de Preguntas (Interacción) -->
+                <div id="question-modal" class="question-modal hidden">
+                    <h2 id="q-text">Pregunta</h2>
+                    <div id="q-options" class="options-grid"></div>
+                    <p id="q-feedback" class="feedback hidden"></p>
+                </div>
+                
+                <!-- Pantalla Final -->
+                <div id="end-screen" class="end-screen hidden">
+                    <h2>¡Lección Completada!</h2>
+                    <div class="end-stats">
+                        <p>XP Total: <span id="end-xp">0</span></p>
+                        <p>Respuestas Correctas: <span id="end-correct">0</span></p>
+                    </div>
+                    <div class="bonus">¡Bonus Completado! +600 puntos extra</div>
+                    <button id="btn-restart" class="action-btn"><i class="fa-solid fa-rotate-right"></i> Volver a comenzar</button>
+                </div>
+            </div>
+
+            <!-- Controles Personalizados -->
+            <div class="custom-controls">
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                    <div class="chapter-markers" id="chapter-markers"></div>
+                </div>
+                <div class="controls-row">
+                    <div class="left-controls">
+                        <button id="btn-play"><i class="fa-solid fa-play"></i></button>
+                        <button id="btn-pause"><i class="fa-solid fa-pause"></i></button>
+                        <button id="btn-stop"><i class="fa-solid fa-stop"></i></button>
+                        <button id="btn-rewind"><i class="fa-solid fa-backward-step"></i> -5s</button>
+                        <button id="btn-forward"><i class="fa-solid fa-forward-step"></i> +5s</button>
+                    </div>
+                    
+                    <div class="center-controls">
+                        <span id="current-chapter-title">Introducción</span>
+                        <div class="mode-toggle">
+                            <label class="switch">
+                                <input type="checkbox" id="step-mode-toggle">
+                                <span class="slider round"></span>
+                            </label>
+                            <span class="mode-label">Modo Paso a Paso</span>
+                        </div>
+                    </div>
+
+                    <div class="right-controls">
+                        <select id="speed-select" class="control-select">
+                            <option value="0.5">0.5x</option>
+                            <option value="1" selected>1.0x</option>
+                            <option value="1.5">1.5x</option>
+                            <option value="2">2.0x</option>
+                        </select>
+                        <button id="btn-prev-chap"><i class="fa-solid fa-fast-backward"></i></button>
+                        <button id="btn-next-chap"><i class="fa-solid fa-fast-forward"></i></button>
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1">
+                        <button id="btn-fullscreen"><i class="fa-solid fa-expand"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel Lateral -->
+        <aside class="side-panel">
+            <div class="panel-card" id="card-identities">
+                <h3><i class="fa-solid fa-book"></i> Identidades Clave</h3>
+                <div class="math-content">
+                    $$ \sin^2\theta + \cos^2\theta = 1 $$
+                </div>
+            </div>
+            
+            <div class="panel-card" id="card-tips">
+                <h3><i class="fa-solid fa-lightbulb"></i> Tip TuProfe20</h3>
+                <p>Recuerda: El seno de la suma mezcla seno y coseno.</p>
+            </div>
+
+            <div class="panel-card error-card" id="card-errors">
+                <h3><i class="fa-solid fa-triangle-exclamation"></i> Error Frecuente</h3>
+                <div class="math-content">
+                    $$ \sin(\alpha+\beta) \neq \sin(\alpha) + \sin(\beta) $$
+                </div>
+            </div>
+            
+            <button id="btn-next-step" class="action-btn hidden">Siguiente Paso <i class="fa-solid fa-arrow-right"></i></button>
+        </aside>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
